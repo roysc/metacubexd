@@ -14,6 +14,11 @@ import { join } from 'node:path'
 import { parse, stringify } from 'yaml'
 import { ConfigPatchConflictError, isPlainObject, mergeConfigs } from './merge'
 
+// Some providers allowlist by User-Agent (e.g. requiring a clash-verge-style
+// string); override if a subscription rejects the default.
+export const SUBSCRIPTION_USER_AGENT =
+  process.env.SUBSCRIPTION_USER_AGENT ?? 'clash.meta'
+
 export interface ProfileStoreOptions {
   dir: string
   activeConfigPath: string
@@ -263,7 +268,7 @@ export function createProfileStore(opts: ProfileStoreOptions): ProfileStore {
 
     async importFromUrl(url, name) {
       await ensureDir()
-      const userAgent = 'clash.meta'
+      const userAgent = SUBSCRIPTION_USER_AGENT
       const { content, subscriptionInfo } = await fetchSubscription(
         url,
         userAgent,
@@ -290,7 +295,7 @@ export function createProfileStore(opts: ProfileStoreOptions): ProfileStore {
       if (meta.type !== 'remote' || !meta.url) {
         throw new Error(`refresh: profile ${id} is not a remote subscription`)
       }
-      const userAgent = meta.userAgent ?? 'clash.meta'
+      const userAgent = meta.userAgent ?? SUBSCRIPTION_USER_AGENT
       const { content, subscriptionInfo } = await fetchSubscription(
         meta.url,
         userAgent,
