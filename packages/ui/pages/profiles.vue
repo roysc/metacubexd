@@ -779,24 +779,25 @@ const onCopyShareUrl = async () => {
           <Button class="btn-ghost btn-sm" @click="closeEditor">
             {{ t('profilesCancel') }}
           </Button>
-          <!-- Persistent live region (not v-if-inserted) so screen readers
-               register it before the verdict text arrives, then announce the
-               text change reliably. -->
-          <span
-            class="text-sm"
-            :class="
-              validationOk === null
-                ? 'invisible'
-                : validationOk
-                  ? 'text-success'
-                  : 'text-error'
-            "
-            role="status"
-            aria-live="polite"
-          >
-            {{ validationMessage }}
-          </span>
         </div>
+        <!-- Persistent live region (not v-if-inserted) so screen readers
+             register it before the verdict text arrives, then announce the
+             text change reliably. A failed validate's message is mihomo's raw,
+             multi-line log output — pre-wrap so its newlines survive instead of
+             collapsing into one unreadable line. -->
+        <pre
+          class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words font-sans text-sm"
+          :class="
+            validationOk === null
+              ? 'invisible'
+              : validationOk
+                ? 'text-success'
+                : 'text-error'
+          "
+          role="status"
+          aria-live="polite"
+        >{{ validationMessage }}</pre
+        >
       </div>
     </template>
 
