@@ -458,6 +458,7 @@ const onCopyShareUrl = async () => {
               v-if="hasFeature('visual-config-editor')"
               class="btn-primary btn-xs"
               :icon="IconBraces"
+              :title="t('visualEditor')"
               @click="router.push(`/profiles/${p.id}/edit`)"
             >
               {{ t('visualEditor') }}
@@ -466,6 +467,7 @@ const onCopyShareUrl = async () => {
               class="btn-xs"
               :icon="IconPencil"
               :loading="isBusy(`edit:${p.id}`)"
+              :title="t('profilesEdit')"
               @click="openEditor(p.id, p.name)"
             >
               {{ t('profilesEdit') }}
@@ -475,6 +477,7 @@ const onCopyShareUrl = async () => {
               class="btn-xs"
               :icon="IconRefresh"
               :loading="isBusy(`refresh:${p.id}`)"
+              :title="t('profilesRefreshHint')"
               @click="onRefresh(p.id)"
             >
               {{ t('profilesRefresh') }}
@@ -484,6 +487,7 @@ const onCopyShareUrl = async () => {
               class="btn-success btn-xs"
               :icon="IconRefresh"
               :loading="isBusy(`refresh-apply:${p.id}`)"
+              :title="t('profilesRefreshAndApplyHint')"
               @click="onRefreshAndApply(p.id)"
             >
               {{ t('profilesRefreshAndApply') }}
@@ -492,6 +496,7 @@ const onCopyShareUrl = async () => {
               class="btn-xs"
               :icon="IconCopy"
               :loading="isBusy(`duplicate:${p.id}`)"
+              :title="t('profilesDuplicate')"
               @click="onDuplicate(p)"
             >
               {{ t('profilesDuplicate') }}
@@ -501,7 +506,9 @@ const onCopyShareUrl = async () => {
               :icon="IconPlayerPlay"
               :loading="isBusy(`activate:${p.id}`)"
               :title="
-                p.id === activeBaseId ? t('profilesReapplyHint') : undefined
+                p.id === activeBaseId
+                  ? t('profilesReapplyHint')
+                  : t('profilesActivate')
               "
               @click="onActivate(p.id)"
             >
@@ -515,6 +522,7 @@ const onCopyShareUrl = async () => {
               v-if="isShareable(p)"
               class="btn-xs"
               :icon="IconQrcode"
+              :title="t('profilesShare')"
               @click="onShare(p)"
             >
               {{ t('profilesShare') }}
@@ -523,6 +531,7 @@ const onCopyShareUrl = async () => {
               class="btn-error btn-xs"
               :icon="IconTrash"
               :loading="isBusy(`delete:${p.id}`)"
+              :title="t('profilesDelete')"
               @click="onRemove(p.id)"
             >
               {{ t('profilesDelete') }}
@@ -557,6 +566,7 @@ const onCopyShareUrl = async () => {
               class="btn-primary btn-sm"
               :icon="IconPlus"
               :loading="isBusy('create')"
+              :title="t('profilesNew')"
               @click="onCreate"
             >
               {{ t('profilesNew') }}
@@ -589,6 +599,7 @@ const onCopyShareUrl = async () => {
                   class="btn-primary btn-sm"
                   :icon="IconPlus"
                   :loading="isBusy('createMerge')"
+                  :title="t('profilesNewMerge')"
                   @click="onCreateMerge"
                 >
                   {{ t('profilesNewMerge') }}
@@ -639,6 +650,7 @@ const onCopyShareUrl = async () => {
                     class="btn-xs"
                     :icon="IconPencil"
                     :loading="isBusy(`edit:${m.id}`)"
+                    :title="t('profilesEdit')"
                     @click="openEditor(m.id, m.name, 'merge')"
                   >
                     {{ t('profilesEdit') }}
@@ -647,6 +659,7 @@ const onCopyShareUrl = async () => {
                     class="btn-error btn-xs"
                     :icon="IconTrash"
                     :loading="isBusy(`delete:${m.id}`)"
+                    :title="t('profilesDelete')"
                     @click="onRemove(m.id)"
                   >
                     {{ t('profilesDelete') }}
@@ -685,6 +698,7 @@ const onCopyShareUrl = async () => {
                   class="btn-primary btn-sm"
                   :icon="IconPlus"
                   :loading="isBusy('createScript')"
+                  :title="t('profilesNewScript')"
                   @click="onCreateScript"
                 >
                   {{ t('profilesNewScript') }}
@@ -723,6 +737,7 @@ const onCopyShareUrl = async () => {
                     class="btn-xs"
                     :icon="IconPencil"
                     :loading="isBusy(`edit:${s.id}`)"
+                    :title="t('profilesEdit')"
                     @click="openEditor(s.id, s.name, 'script')"
                   >
                     {{ t('profilesEdit') }}
@@ -731,6 +746,7 @@ const onCopyShareUrl = async () => {
                     class="btn-error btn-xs"
                     :icon="IconTrash"
                     :loading="isBusy(`delete:${s.id}`)"
+                    :title="t('profilesDelete')"
                     @click="onRemove(s.id)"
                   >
                     {{ t('profilesDelete') }}
@@ -841,6 +857,7 @@ const onCopyShareUrl = async () => {
           <Button
             class="btn-sm"
             :icon="IconCopy"
+            :title="t('profilesShareCopy')"
             :aria-label="t('profilesShareCopy')"
             @click="onCopyShareUrl"
           >
