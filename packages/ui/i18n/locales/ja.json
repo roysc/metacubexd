@@ -497,6 +497,8 @@
   "profilesDelete": "削除",
   "profilesEdit": "編集",
   "profilesActivate": "有効化",
+  "profilesReapply": "再適用",
+  "profilesReapplyHint": "このプロファイルの保存済み内容をカーネルに再適用します（編集後など）。既存の接続は切断されます。",
   "profilesValidate": "検証",
   "profilesActive": "アクティブ",
   "profilesName": "名前",

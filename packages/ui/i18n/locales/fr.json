@@ -497,6 +497,8 @@
   "profilesDelete": "Supprimer",
   "profilesEdit": "Modifier",
   "profilesActivate": "Activer",
+  "profilesReapply": "Réappliquer",
+  "profilesReapplyHint": "Réexécute le contenu enregistré de ce profil sur le noyau (par ex. après une modification). Coupe les connexions en cours.",
   "profilesValidate": "Valider",
   "profilesActive": "Actif",
   "profilesName": "Nom",

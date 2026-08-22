@@ -497,6 +497,8 @@
   "profilesDelete": "Delete",
   "profilesEdit": "Edit",
   "profilesActivate": "Activate",
+  "profilesReapply": "Reapply",
+  "profilesReapplyHint": "Re-run this profile's saved content against the kernel (e.g. after editing it). Drops live connections.",
   "profilesValidate": "Validate",
   "profilesActive": "Active",
   "profilesName": "Name",

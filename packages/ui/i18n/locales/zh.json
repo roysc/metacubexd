@@ -497,6 +497,8 @@
   "profilesDelete": "删除",
   "profilesEdit": "编辑",
   "profilesActivate": "激活",
+  "profilesReapply": "重新应用",
+  "profilesReapplyHint": "针对内核重新运行此配置已保存的内容（例如编辑后）。将断开现有连接。",
   "profilesValidate": "校验",
   "profilesActive": "当前激活",
   "profilesName": "名称",

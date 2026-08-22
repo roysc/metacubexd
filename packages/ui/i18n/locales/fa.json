@@ -497,6 +497,8 @@
   "profilesDelete": "حذف",
   "profilesEdit": "ویرایش",
   "profilesActivate": "فعال‌سازی",
+  "profilesReapply": "اعمال مجدد",
+  "profilesReapplyHint": "محتوای ذخیره‌شده این پروفایل را دوباره روی هسته اجرا می‌کند (مثلاً پس از ویرایش). اتصال‌های فعلی قطع می‌شوند.",
   "profilesValidate": "اعتبارسنجی",
   "profilesActive": "فعال",
   "profilesName": "نام",

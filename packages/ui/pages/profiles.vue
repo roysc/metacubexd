@@ -194,14 +194,22 @@ const onValidate = () => {
 }
 
 const onActivate = (id: string) => {
-  // Re-activating the already-active base would pointlessly restart the kernel
-  // AND drop every live connection (activate() closes them). Skip it.
-  if (id === activeBaseId.value) return
   return withBusy(`activate:${id}`, async () => {
     try {
       const state = await activate(id)
       kernelStore.state = state
-      toast.success(t('profilesActivated'))
+      // activate() resolves with the post-restart KernelState even when the
+      // spawn itself failed (e.g. mihomo crashed after validation passed) —
+      // safeActivate only rejects on a *validation* failure, not a crash
+      // during restart. Check status so that case surfaces as an error
+      // instead of a false "activated" toast.
+      if (state.status === 'running') {
+        toast.success(t('profilesActivated'))
+      } else {
+        toast.error(t('profilesActionFailed'), {
+          description: state.lastError ?? state.status,
+        })
+      }
     } catch (e) {
       notifyError(e)
     }
@@ -489,13 +497,19 @@ const onCopyShareUrl = async () => {
               {{ t('profilesDuplicate') }}
             </Button>
             <Button
-              v-if="p.id !== activeBaseId"
               class="btn-success btn-xs"
               :icon="IconPlayerPlay"
               :loading="isBusy(`activate:${p.id}`)"
+              :title="
+                p.id === activeBaseId ? t('profilesReapplyHint') : undefined
+              "
               @click="onActivate(p.id)"
             >
-              {{ t('profilesActivate') }}
+              {{
+                p.id === activeBaseId
+                  ? t('profilesReapply')
+                  : t('profilesActivate')
+              }}
             </Button>
             <Button
               v-if="isShareable(p)"

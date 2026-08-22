@@ -497,6 +497,8 @@
   "profilesDelete": "삭제",
   "profilesEdit": "편집",
   "profilesActivate": "활성화",
+  "profilesReapply": "다시 적용",
+  "profilesReapplyHint": "이 프로필의 저장된 내용을 커널에 다시 적용합니다(예: 편집 후). 기존 연결이 끊어집니다.",
   "profilesValidate": "검증",
   "profilesActive": "활성",
   "profilesName": "이름",
