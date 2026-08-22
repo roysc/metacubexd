@@ -41,25 +41,35 @@ export function createProfileScheduler(
 
   async function tick(): Promise<void> {
     if (!running) return
-    const list = await profiles.list()
-    for (const meta of list) {
-      if (meta.type !== 'remote') continue
-      const interval = meta.updateInterval ?? 0
-      if (interval <= 0) continue
-      if (now() - meta.updatedAt < interval * 60_000) continue
-      // Best-effort: one failing refresh must not abort the rest. The outcome
-      // (success/failure) is surfaced to onResult when provided.
-      try {
-        await profiles.refresh(meta.id)
-        onResult?.({ id: meta.id, ok: true })
-      } catch (err) {
-        // swallow — next tick will retry; report the failure to onResult.
-        onResult?.({
-          id: meta.id,
-          ok: false,
-          error: err instanceof Error ? err.message : String(err),
-        })
+    // The whole body (including profiles.list()) is guarded: an uncaught
+    // throw here would be an unhandled rejection in the fire-and-forget
+    // arm() below, which crashes the process silently on every tick.
+    try {
+      const list = await profiles.list()
+      for (const meta of list) {
+        if (meta.type !== 'remote') continue
+        const interval = meta.updateInterval ?? 0
+        if (interval <= 0) continue
+        if (now() - meta.updatedAt < interval * 60_000) continue
+        // Best-effort: one failing refresh must not abort the rest. The outcome
+        // (success/failure) is surfaced to onResult when provided.
+        try {
+          await profiles.refresh(meta.id)
+          onResult?.({ id: meta.id, ok: true })
+        } catch (err) {
+          // swallow — next tick will retry; report the failure to onResult.
+          onResult?.({
+            id: meta.id,
+            ok: false,
+            error: err instanceof Error ? err.message : String(err),
+          })
+        }
       }
+    } catch (err) {
+      console.error(
+        '[profiles] scheduler tick failed:',
+        err instanceof Error ? err.message : err,
+      )
     }
   }
 

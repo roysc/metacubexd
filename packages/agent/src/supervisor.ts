@@ -108,12 +108,21 @@ export function createSupervisor(
     for (const cb of stateCbs) cb(snapshot)
   }
 
+  // Recent mihomo output for the current run, kept only so a crash has
+  // something to explain itself with (see proc.on('exit') below) — mihomo's
+  // stdout/stderr otherwise only reaches in-process 'log' subscribers (the
+  // dashboard's SSE stream), never the container's own stdout/docker logs.
+  const RECENT_LINES_MAX = 20
+  let recentLines: string[] = []
+
   function emitLines(stream: 'stdout' | 'stderr', chunk: Buffer): void {
     const text = chunk.toString('utf8')
     for (const line of text.split('\n')) {
       if (line.length === 0) continue
       const l: KernelLogLine = { stream, line, ts: now() }
       for (const cb of logCbs) cb(l)
+      recentLines.push(`[${stream}] ${line}`)
+      if (recentLines.length > RECENT_LINES_MAX) recentLines.shift()
     }
   }
 
@@ -268,6 +277,7 @@ export function createSupervisor(
     })
 
     await injectClashConfig()
+    recentLines = []
 
     const proc = spawn(binaryPath, [
       '-d',
@@ -292,6 +302,15 @@ export function createSupervisor(
           lastExitCode: code,
           pid: undefined,
         })
+        // Surface mihomo's own diagnostics: without this, a crash caused by
+        // stale on-disk state (locked cache.db, bad GEO data, an invalid
+        // active.yaml left from a prior run) only shows up as a bare
+        // "[kernel] errored (pid N)" with no way to tell why.
+        if (recentLines.length > 0) {
+          console.error(
+            `[kernel] mihomo exited (code ${code}); recent output:\n${recentLines.join('\n')}`,
+          )
+        }
         // Unexpected crash (not a user stop/restart): auto-restart with backoff
         // until maxRestarts is exhausted, then stay errored.
         if (!intentionalStop && autoRestart && restartCount < maxRestarts) {

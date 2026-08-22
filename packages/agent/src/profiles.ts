@@ -66,9 +66,29 @@ export function createProfileStore(opts: ProfileStoreOptions): ProfileStore {
     }
   }
 
+  // A prior unclean shutdown can leave index.json/state.json truncated or
+  // otherwise malformed. Treat that as "no state" rather than throwing: an
+  // uncaught parse error here previously crashed the scheduler's tick loop
+  // (unhandled rejection) and required wiping the whole data dir to recover.
+  // Quarantine the bad file so it isn't silently discarded without a trace.
+  async function readJsonOrRecover<T>(path: string, fallback: T): Promise<T> {
+    if (!existsSync(path)) return fallback
+    const raw = await readFile(path, 'utf8')
+    try {
+      return JSON.parse(raw) as T
+    } catch (err) {
+      console.error(
+        `[profiles] failed to parse ${path}, resetting to default:`,
+        err instanceof Error ? err.message : err,
+      )
+      const quarantine = `${path}.corrupt-${Date.now()}`
+      await rename(path, quarantine).catch(() => {})
+      return fallback
+    }
+  }
+
   async function readIndex(): Promise<ProfileMeta[]> {
-    if (!existsSync(indexPath)) return []
-    return JSON.parse(await readFile(indexPath, 'utf8')) as ProfileMeta[]
+    return readJsonOrRecover<ProfileMeta[]>(indexPath, [])
   }
 
   async function writeIndex(list: ProfileMeta[]): Promise<void> {
@@ -77,8 +97,7 @@ export function createProfileStore(opts: ProfileStoreOptions): ProfileStore {
   }
 
   async function readState(): Promise<StateFile> {
-    if (!existsSync(statePath)) return {}
-    return JSON.parse(await readFile(statePath, 'utf8')) as StateFile
+    return readJsonOrRecover<StateFile>(statePath, {})
   }
 
   async function writeState(s: StateFile): Promise<void> {
