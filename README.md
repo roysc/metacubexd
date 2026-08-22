@@ -371,7 +371,7 @@ configuration.
 | `CLASH_API_PORT`      | `9090`                   | Port for mihomo's Clash API + WebSocket. The UI endpoint targets this port.                                                          |
 | `MIXED_PORT`          | `7890`                   | mihomo mixed (HTTP + SOCKS) proxy port.                                                                                              |
 | `DATA_DIR`            | `/data`                  | Writable profiles, active configuration, geo data, and runtime caches.                                                               |
-| `MIHOMO_BIN`          | `/usr/local/bin/mihomo`  | Absolute path to the mihomo executable used by the server.                                                                           |
+| `MIHOMO_BIN`          | `/data/mihomo`           | Absolute path to the mihomo executable used by the server, seeded from the image on first boot. Kept under `DATA_DIR` by default so an in-dashboard core upgrade (mihomo overwrites this path in place, then restarts) survives container recreation. |
 | `TZ`                  | _(container default)_    | Timezone for logs/scheduling, e.g. `Asia/Shanghai`.                                                                                  |
 
 The named volume mounts `/data`, which holds your profiles, the active config,
@@ -434,6 +434,12 @@ version is shown in the control UI and tracked in
 download and switch among published mihomo versions; it does not expose an
 arbitrary local binary-path picker. The server accepts an absolute custom path
 through `MIHOMO_BIN`, which takes precedence over its bundled binary.
+
+The sidebar's core version badge also exposes mihomo's own built-in
+self-upgrade (`POST /upgrade` on the Clash API) — separate from the panel
+above. mihomo overwrites the binary at its own executable path in place and
+restarts from it, so that path must be writable and persisted; the server
+image seeds `MIHOMO_BIN` under `/data` for exactly this reason.
 
 ## 🩺 Troubleshooting
 

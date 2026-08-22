@@ -45,12 +45,16 @@ RUN apk add --no-cache ca-certificates tzdata tini wget
 WORKDIR /app
 COPY --from=server  /repo/apps/server/.output ./
 COPY --from=ui      /repo/packages/ui/.output/public ./ui-dist
-COPY --from=kernel  /usr/local/bin/mihomo /usr/local/bin/mihomo
+# Seed copy only — the entrypoint copies this into $MIHOMO_BIN (under the
+# /data volume) on first boot. mihomo's own /upgrade endpoint overwrites
+# whatever path it was launched from in place; keeping that path outside
+# /data would make self-upgrades vanish on container recreation.
+COPY --from=kernel  /usr/local/bin/mihomo /usr/local/bin/mihomo.seed
 COPY apps/server/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 ENV NODE_ENV=production \
     UI_DIST=/app/ui-dist \
-    MIHOMO_BIN=/usr/local/bin/mihomo \
+    MIHOMO_BIN=/data/mihomo \
     DATA_DIR=/data \
     CONTROL_PORT=8080 \
     CLASH_API_PORT=9090 \

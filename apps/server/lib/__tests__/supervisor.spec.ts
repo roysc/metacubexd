@@ -39,7 +39,7 @@ describe('apps/server lib/supervisor', () => {
     expect(env.clashApiPort).toBe(9090)
     expect(env.mixedPort).toBe(7890)
     expect(env.dataDir).toBe('/data')
-    expect(env.mihomoBin).toBe('/usr/local/bin/mihomo')
+    expect(env.mihomoBin).toBe('/data/mihomo')
     expect(env.githubToken).toBe('')
   })
 

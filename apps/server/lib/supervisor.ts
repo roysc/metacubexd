@@ -21,12 +21,17 @@ function int(value: string | undefined, fallback: number): number {
 
 /** Read process.env into a typed ServerEnv with documented defaults. */
 export function serverEnv(): ServerEnv {
+  const dataDir = process.env.DATA_DIR ?? '/data'
   return {
     controlPort: int(process.env.CONTROL_PORT, 8080),
     clashApiPort: int(process.env.CLASH_API_PORT, 9090),
     mixedPort: int(process.env.MIXED_PORT, 7890),
-    dataDir: process.env.DATA_DIR ?? '/data',
-    mihomoBin: process.env.MIHOMO_BIN ?? '/usr/local/bin/mihomo',
+    dataDir,
+    // Defaults under dataDir, not a container-local path: mihomo's own
+    // /upgrade endpoint (triggered from the dashboard) overwrites whatever
+    // path it was launched from in place, so that path must live on the
+    // persisted volume or the upgrade is lost on container recreation.
+    mihomoBin: process.env.MIHOMO_BIN ?? join(dataDir, 'mihomo'),
     controlToken: process.env.CONTROL_TOKEN ?? '',
     clashSecret: process.env.CLASH_SECRET ?? '',
     githubToken: process.env.GITHUB_TOKEN ?? '',
