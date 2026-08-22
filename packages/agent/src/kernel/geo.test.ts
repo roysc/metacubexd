@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchGeoAssets, GEO_ASSET_URLS } from './geo'
+import { fetchGeoAssets, GEO_ASSET_BASE_URL, GEO_ASSET_URLS } from './geo'
 
 function tmp() {
   return mkdtempSync(join(tmpdir(), 'mcxd-geo-'))
@@ -59,13 +59,17 @@ describe('fetchGeoAssets', () => {
     expect((error as Error).message).toContain('404')
   })
 
-  it('centralizes the canonical URLs in GEO_ASSET_URLS', () => {
-    expect(GEO_ASSET_URLS['geoip.dat']).toBe(
-      'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat',
+  it('centralizes the canonical URLs in GEO_ASSET_URLS, rooted at GEO_ASSET_BASE_URL (overridable via env)', () => {
+    expect(GEO_ASSET_BASE_URL).toBe(
+      process.env.GEO_ASSET_BASE_URL ??
+        'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest',
     )
+    expect(GEO_ASSET_URLS['geoip.dat']).toBe(`${GEO_ASSET_BASE_URL}/geoip.dat`)
     expect(GEO_ASSET_URLS['geosite.dat']).toBe(
-      'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat',
+      `${GEO_ASSET_BASE_URL}/geosite.dat`,
     )
-    expect(GEO_ASSET_URLS['country.mmdb'].endsWith('/country.mmdb')).toBe(true)
+    expect(GEO_ASSET_URLS['country.mmdb']).toBe(
+      `${GEO_ASSET_BASE_URL}/country.mmdb`,
+    )
   })
 })

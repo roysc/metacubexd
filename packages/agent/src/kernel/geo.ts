@@ -3,19 +3,21 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
- * Canonical download sources for mihomo's default geo data. Centralized so the
- * exact URL per file is asserted in tests and easy to bump.
- *
- * geoip.dat / geosite.dat / country.mmdb all ship from meta-rules-dat's rolling
- * `latest` release, which is the source mihomo documents for its default geodata.
+ * Base URL for mihomo's default geo data. geoip.dat / geosite.dat /
+ * country.mmdb all ship from meta-rules-dat's rolling `latest` release, which
+ * is the source mihomo documents for its default geodata — GitHub-hosted, so
+ * it can be slow or unreachable on networks without a working proxy already
+ * in place. Override with GEO_ASSET_BASE_URL to point at a mirror (no
+ * trailing slash).
  */
+export const GEO_ASSET_BASE_URL =
+  process.env.GEO_ASSET_BASE_URL ??
+  'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest'
+
 export const GEO_ASSET_URLS = {
-  'geoip.dat':
-    'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat',
-  'geosite.dat':
-    'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat',
-  'country.mmdb':
-    'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb',
+  'geoip.dat': `${GEO_ASSET_BASE_URL}/geoip.dat`,
+  'geosite.dat': `${GEO_ASSET_BASE_URL}/geosite.dat`,
+  'country.mmdb': `${GEO_ASSET_BASE_URL}/country.mmdb`,
 } as const
 
 export type GeoAssetFile = keyof typeof GEO_ASSET_URLS
