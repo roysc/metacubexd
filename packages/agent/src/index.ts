@@ -64,10 +64,15 @@ export type CreateAgentOptions = CreateSupervisorOptions & {
   systemProxy?: SystemProxyController // OS proxy controller; enables 'system-proxy'
   kernelManager?: KernelManager // kernel version mgmt; enables 'kernel-version'
   tunController?: TunController // TUN mode controller; enables 'tun'
+  // When true, info() reports hasAgent: false and no features — the caller
+  // (server boot plugin) also skips starting the supervisor/scheduler, so the
+  // dashboard degrades to a plain connect-to-any-backend UI instead of
+  // spawning a bundled kernel that would fight an externally-managed mihomo.
+  disabled?: boolean
 }
 
 export interface AgentInfo {
-  hasAgent: true
+  hasAgent: boolean
   version: string
   platform: { os: string; arch: string }
   kernel: { bundled: boolean; path: string; version?: string }
@@ -91,7 +96,7 @@ export function createAgent(opts: CreateAgentOptions) {
   })
   const { systemProxy, kernelManager, tunController } = opts
   const info = (): AgentInfo => ({
-    hasAgent: true,
+    hasAgent: !opts.disabled,
     version: AGENT_VERSION,
     platform: { os: process.platform, arch: process.arch },
     kernel: {
@@ -103,23 +108,25 @@ export function createAgent(opts: CreateAgentOptions) {
       // until the kernel runs once, even though the bundled version is known.
       version: supervisor.getState().version ?? MIHOMO_VERSION,
     },
-    features: [
-      'profiles',
-      'logs-sse',
-      'kernel-control',
-      // homeDir always exists, so geo-asset download is always available.
-      'geo-assets',
-      // WebDAV backup/restore is always available — credentials arrive per-request.
-      'webdav-backup',
-      // Runtime config viewer reads the activeConfigPath file — always available.
-      'runtime-config',
-      // Config-section editor reads/writes top-level keys of the active profile.
-      'config-sections',
-      'visual-config-editor',
-      ...(systemProxy ? ['system-proxy'] : []),
-      ...(kernelManager ? ['kernel-version'] : []),
-      ...(tunController ? ['tun'] : []),
-    ],
+    features: opts.disabled
+      ? []
+      : [
+          'profiles',
+          'logs-sse',
+          'kernel-control',
+          // homeDir always exists, so geo-asset download is always available.
+          'geo-assets',
+          // WebDAV backup/restore is always available — credentials arrive per-request.
+          'webdav-backup',
+          // Runtime config viewer reads the activeConfigPath file — always available.
+          'runtime-config',
+          // Config-section editor reads/writes top-level keys of the active profile.
+          'config-sections',
+          'visual-config-editor',
+          ...(systemProxy ? ['system-proxy'] : []),
+          ...(kernelManager ? ['kernel-version'] : []),
+          ...(tunController ? ['tun'] : []),
+        ],
   })
   const router = createControlRouter({
     supervisor,

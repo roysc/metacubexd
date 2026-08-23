@@ -12,6 +12,7 @@ export interface ServerEnv {
   clashSecret: string
   githubToken: string
   defaultBackendURL: string
+  disableBundledKernel: boolean
 }
 
 function int(value: string | undefined, fallback: number): number {
@@ -36,6 +37,11 @@ export function serverEnv(): ServerEnv {
     clashSecret: process.env.CLASH_SECRET ?? '',
     githubToken: process.env.GITHUB_TOKEN ?? '',
     defaultBackendURL: process.env.DEFAULT_BACKEND_URL ?? '',
+    // Opt out of the bundled kernel entirely — for a systemd/externally
+    // managed mihomo on the same host. Pair with DEFAULT_BACKEND_URL pointing
+    // at that instance's Clash API; the dashboard then behaves like classic
+    // metacubexd (connect-to-any-backend) with no /api/control features.
+    disableBundledKernel: process.env.DISABLE_BUNDLED_KERNEL === 'true',
   }
 }
 
@@ -67,6 +73,7 @@ export function getAgent(): Agent {
     // strips any profile mixed-port on spawn and, without a managed value, never
     // re-adds one, so the published proxy port (7890) stays closed (#2067).
     mixedPort: env.mixedPort,
+    disabled: env.disableBundledKernel,
   })
   return agentSingleton
 }

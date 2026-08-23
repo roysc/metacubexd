@@ -372,6 +372,7 @@ configuration.
 | `MIXED_PORT`          | `7890`                   | mihomo mixed (HTTP + SOCKS) proxy port.                                                                                              |
 | `DATA_DIR`            | `/data`                  | Writable profiles, active configuration, geo data, and runtime caches.                                                               |
 | `MIHOMO_BIN`          | `/data/mihomo`           | Absolute path to the mihomo executable used by the server, seeded from the image on first boot. Kept under `DATA_DIR` by default so an in-dashboard core upgrade (mihomo overwrites this path in place, then restarts) survives container recreation. |
+| `DISABLE_BUNDLED_KERNEL` | `false`               | Set `true` to stop the server from spawning/supervising its own mihomo. Use this to run the dashboard against an externally managed (e.g. systemd) mihomo instead — pair with `DEFAULT_BACKEND_URL` pointing at that instance's Clash API. Profiles, kernel-control, and other bundled-agent features are unavailable in this mode. |
 | `TZ`                  | _(container default)_    | Timezone for logs/scheduling, e.g. `Asia/Shanghai`.                                                                                  |
 
 The named volume mounts `/data`, which holds your profiles, the active config,
@@ -406,6 +407,18 @@ volumes:
 With `network_mode: host` the `ports:` mapping is ignored — the container
 binds `8080`/`9090`/`7890` directly on the host. Enable a `tun:` block in your
 profile's mihomo config for the tunnel to come up.
+
+#### Dashboard-only mode (externally managed mihomo)
+
+Prefer running mihomo yourself (systemd, a separate container, another host)
+instead of letting the server spawn and supervise its own? Set
+`DISABLE_BUNDLED_KERNEL=true` and point `DEFAULT_BACKEND_URL` (or the in-UI
+connect form) at that instance's Clash API. The server then behaves like
+classic metacubexd — a pure dashboard against any Clash-API-compatible
+backend — and never starts a bundled kernel of its own, so there's no
+redundant process competing for the same ports. Profiles, kernel-control, GEO
+updates, and the other bundled-agent panels are unavailable in this mode,
+since there's no local kernel/homeDir for them to manage.
 
 ### Profiles & Config Editor (desktop / server)
 

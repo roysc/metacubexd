@@ -56,6 +56,13 @@ describe('createAgent', () => {
     expect(info.kernel).toMatchObject({ bundled: true, path: '/fake/mihomo' })
   })
 
+  it('info() reports hasAgent: false and no features when disabled', () => {
+    const agent = createAgent({ ...opts(), disabled: true })
+    const info = agent.info()
+    expect(info.hasAgent).toBe(false)
+    expect(info.features).toEqual([])
+  })
+
   it('info().features always includes geo-assets (homeDir-backed, no controller)', () => {
     const agent = createAgent(opts())
     expect(agent.info().features).toContain('geo-assets')

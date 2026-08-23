@@ -1,5 +1,5 @@
 import { defineNitroPlugin } from 'nitropack/runtime'
-import { getAgent } from '../lib/supervisor'
+import { getAgent, serverEnv } from '../lib/supervisor'
 
 // All-in-One server: Nitro is otherwise lazy — the agent only acts on
 // /api/control requests — so without this the bundled mihomo never spawns and
@@ -13,6 +13,14 @@ import { getAgent } from '../lib/supervisor'
 // active config (external-controller/secret/mixed-port) and mihomo runs on its
 // defaults — enough for the dashboard to connect; importing a profile restarts it.
 export default defineNitroPlugin(() => {
+  if (serverEnv().disableBundledKernel) {
+    console.log(
+      '[kernel] DISABLE_BUNDLED_KERNEL set — not starting bundled mihomo; ' +
+        'connect the dashboard to an externally managed backend instead.',
+    )
+    return
+  }
+
   const { supervisor, scheduler } = getAgent()
   console.log('[kernel] starting bundled mihomo on boot…')
   supervisor

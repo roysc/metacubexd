@@ -41,6 +41,13 @@ describe('apps/server lib/supervisor', () => {
     expect(env.dataDir).toBe('/data')
     expect(env.mihomoBin).toBe('/data/mihomo')
     expect(env.githubToken).toBe('')
+    expect(env.disableBundledKernel).toBe(false)
+  })
+
+  it('parses DISABLE_BUNDLED_KERNEL=true', async () => {
+    process.env.DISABLE_BUNDLED_KERNEL = 'true'
+    const { serverEnv } = await import('../supervisor')
+    expect(serverEnv().disableBundledKernel).toBe(true)
   })
 
   it('honours overridden ports/paths from env', async () => {
@@ -81,5 +88,15 @@ describe('apps/server lib/supervisor', () => {
     expect(opts.secret).toBe('clash-x')
     // MIXED_PORT must reach the supervisor or the published 7890 stays closed (#2067).
     expect(opts.mixedPort).toBe(7890)
+    expect(opts.disabled).toBe(false)
+  })
+
+  it('passes disabled: true through to createAgent when DISABLE_BUNDLED_KERNEL is set', async () => {
+    process.env.DATA_DIR = '/data'
+    process.env.DISABLE_BUNDLED_KERNEL = 'true'
+    const { getAgent } = await import('../supervisor')
+    getAgent()
+    const opts = createAgentMock.mock.calls[0]![0]
+    expect(opts.disabled).toBe(true)
   })
 })
